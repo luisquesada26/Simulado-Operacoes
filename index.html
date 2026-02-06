@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PERFORMIA | Validator Offshore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0066a0;
+            --primary-light: #e6f2f9;
+            --secondary: #00a859;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #1e272e;
+            --gray: #808e9b;
+            --bg: #f4f7f9;
+            --radius: 12px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--dark); line-height: 1.5; }
+
+        /* HEADER & WORKFLOW */
+        .top-nav {
+            background: white;
+            padding: 15px 40px;
+            border-bottom: 1px solid #e1e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-main { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-box { background: var(--primary); color: white; padding: 10px; border-radius: 8px; }
+
+        .workflow-bar { display: flex; align-items: center; gap: 20px; padding: 10px 0; border-top: 1px solid #f1f1f1; }
+        .progress-track { flex-grow: 1; height: 12px; background: #eee; border-radius: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--secondary), #00d284); width: 0%; transition: width 0.8s ease; }
+        .percent-badge { background: var(--secondary); color: white; padding: 4px 15px; border-radius: 20px; font-weight: 800; font-size: 0.8rem; transition: background 0.3s; }
+
+        /* GRID LAYOUT */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            padding: 25px 40px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* SIDEBAR */
+        .sidebar { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); height: fit-content; }
+        .step-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--gray);
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+        .step-item:hover { background: var(--primary-light); color: var(--primary); }
+        .step-item.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+        .step-item.done { border-left: 4px solid var(--secondary); background: #f0fdf4; }
+        .step-item.has-error { border-left: 4px solid var(--danger); background: #fff5f5; }
+
+        /* CARDS & TABLES */
+        .content-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+        .card-header { padding: 20px 30px; border-bottom: 1px solid #f1f1f1; background: #fafbfc; }
+        
+        .check-table { width: 100%; border-collapse: collapse; }
+        .check-table th { text-align: left; padding: 15px 30px; background: #f8f9fa; font-size: 0.7rem; text-transform: uppercase; color: var(--gray); letter-spacing: 0.5px; }
+        .check-table td { padding: 15px 30px; border-bottom: 1px solid #f1f1f1; vertical-align: middle; }
+
+        /* STATUS & INPUTS */
+        .status-pill { padding: 6px 12px; border-radius: 15px; font-size: 0.65rem; font-weight: 800; cursor: pointer; display: inline-block; min-width: 85px; text-align: center; }
+        .status-pill.pending { background: #fef9c3; color: #854d0e; }
+        .status-pill.ok { background: #dcfce7; color: #166534; }
+        .status-pill.nok { background: #fee2e2; color: #991b1b; }
+
+        .input-field { border: 1px solid #e2e8f0; padding: 8px; border-radius: 6px; width: 100%; font-size: 0.75rem; transition: 0.2s; }
+        .obs-box { min-height: 45px; resize: vertical; }
+
+        /* EVIDÊNCIAS */
+        .evidence-cell { display: flex; flex-direction: column; gap: 5px; }
+        .btn-attach { border: 1px dashed var(--primary); color: var(--primary); padding: 6px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; cursor: pointer; background: white; transition: 0.3s; }
+        .btn-attach.has-file { background: var(--primary); color: white; border-style: solid; }
+        
+        .download-link {
+            font-size: 0.65rem;
+            color: var(--primary);
+            text-decoration: underline;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 140px;
+            cursor: pointer;
+            display: flex;
+            align-items: center; gap: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="top-nav">
+    <div class="nav-main">
+        <div class="logo-area">
+            <div class="logo-box"><i class="fas fa-check-shield"></i></div>
+            <div>
+                <h2 style="font-size: 1.1rem; color: var(--primary);">PERFORMIA Digital</h2>
+                <p style="font-size: 0.65rem; color: var(--gray); font-weight: 700;">HSE WORKFLOW | MONITORAMENTO DE CONFORMIDADE</p>
+            </div>
+        </div>
+        <div id="save-msg" style="font-size: 0.7rem; color: var(--secondary); font-weight: 600;">
+            <i class="fas fa-sync-alt"></i> Sincronização em Tempo Real
+        </div>
+    </div>
+    <div class="workflow-bar">
+        <span style="font-size: 0.7rem; font-weight: 800; color: var(--dark);">STATUS DE PRONTIDÃO (APENAS ITENS OK):</span>
+        <div class="progress-track">
+            <div class="progress-fill" id="global-progress"></div>
+        </div>
+        <div class="percent-badge" id="percent-label">0%</div>
+    </div>
+</nav>
+
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <ul id="step-menu"></ul>
+        <button onclick="resetAll()" style="margin-top:25px; width:100%; padding:10px; font-size:0.7rem; color:var(--danger); border:1px solid #fee2e2; background:white; cursor:pointer; border-radius:6px; font-weight:bold;">
+            REINICIAR SIMULADO
+        </button>
+    </aside>
+
+    <main id="main-content"></main>
+</div>
+
+<script>
+    // Itens carregados conforme arquivos CSV anexados
+    const stepsInfo = {
+        1: { nome: "Planejamento", icone: "fa-calendar-check", itens: ["PO recebida", "Escopo NR validado", "Cliente e unidade definidos", "Responsável interno nomeado", "Pasta do projeto criada", "Dashboard inicial criado"] },
+        2: { nome: "Instrutor", icone: "fa-user-tie", itens: ["Currículo validado", "Certificados NR válidos", "Experiência offshore comprovada", "Instrutor aprovado", "Instrutor reserva definido"] },
+        3: { nome: "Mobilização", icone: "fa-shuttle-van", itens: ["Documentos pessoais válidos", "Certificados exigidos pelo cliente", "Cadastro SISPAT", "EPI completo", "Ficha de EPI assinada", "Logística confirmada"] },
+        4: { nome: "Pré-Embarque", icone: "fa-briefcase", itens: ["Reunião realizada", "Escopo revisado", "Dashboard apresentado", "Documentação explicada", "Regras do cliente alinhadas", "Ata enviada"] },
+        5: { nome: "Execução", icone: "fa-tools", itens: ["TSA preenchida", "Provas aplicadas", "Agenda respeitando limites", "Evidências coletadas", "Comunicação com coordenação", "Weekly Report enviado"] },
+        6: { nome: "Pós-Embarque", icone: "fa-file-signature", itens: ["TSA assinada", "CAF conferida", "Certificados emitidos", "Assinaturas eletrônicas concluídas", "Documentos arquivados", "Dashboard final enviado"] }
+    };
+
+    let state = JSON.parse(localStorage.getItem('performia_hse_v6'));
+    
+    if (!state) {
+        state = {};
+        Object.keys(stepsInfo).forEach(s => {
+            state[s] = { itens: stepsInfo[s].itens.map(name => ({
+                name, status: 'pending', resp: '', obs: '', fileName: null, fileData: null
+            }))};
+        });
+    }
+
+    let activeStep = 1;
+
+    function save() {
+        localStorage.setItem('performia_hse_v6', JSON.stringify(state));
+        calculateProgress();
+        renderMenu();
+        renderContent();
+    }
+
+    // Lógica HSE: Apenas OK conta. NOK sinaliza risco.
+    function calculateProgress() {
+        let total = 0, okCount = 0;
+        let hasNokGlobal = false;
+        
+        Object.values(state).forEach(s => s.itens.forEach(i => {
+            total++;
+            if (i.status === 'ok') okCount++;
+            if (i.status === 'nok') hasNokGlobal = true;
+        }));
+        
+        const perc = Math.round((okCount / total) * 100);
+        document.getElementById('global-progress').style.width = perc + '%';
+        const label = document.getElementById('percent-label');
+        label.innerText = perc + '%';
+        label.style.background = hasNokGlobal ? 'var(--danger)' : 'var(--secondary)';
+    }
+
+    function renderMenu() {
+        const menu = document.getElementById('step-menu');
+        menu.innerHTML = Object.keys(stepsInfo).map(k => {
+            const allOk = state[k].itens.every(i => i.status === 'ok');
+            const hasError = state[k].itens.some(i => i.status === 'nok');
+            return `
+                <li class="step-item ${activeStep == k ? 'active' : ''} ${allOk ? 'done' : ''} ${hasError ? 'has-error' : ''}" onclick="goTo(${k})">
+                    <i class="fas ${stepsInfo[k].icone}"></i>
+                    <span>${stepsInfo[k].nome}</span>
+                    ${hasError ? '<i class="fas fa-exclamation-triangle" style="margin-left:auto; color:var(--danger)"></i>' : ''}
+                    ${allOk ? '<i class="fas fa-check-double" style="margin-left:auto; color:var(--secondary)"></i>' : ''}
+                </li>
+            `;
+        }).join('');
+    }
+
+    function renderContent() {
+        const main = document.getElementById('main-content');
+        const s = state[activeStep];
+        
+        main.innerHTML = `
+            <div class="content-card">
+                <div class="card-header">
+                    <h3 style="color:var(--primary)">${activeStep}. ${stepsInfo[activeStep].nome}</h3>
+                </div>
+                <table class="check-table">
+                    <thead>
+                        <tr>
+                            <th width="25%">Item de Segurança</th>
+                            <th width="12%">Status</th>
+                            <th width="18%">Responsável</th>
+                            <th width="30%">Observações / Justificativas</th>
+                            <th width="15%">Evidência</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${s.itens.map((item, idx) => `
+                            <tr>
+                                <td style="font-size:0.8rem; font-weight:700;">${item.name}</td>
+                                <td>
+                                    <span class="status-pill ${item.status}" onclick="cycleStatus(${activeStep}, ${idx})">
+                                        ${item.status.toUpperCase()}
+                                    </span>
+                                </td>
+                                <td><input type="text" class="input-field" value="${item.resp}" onchange="upd(${activeStep}, ${idx}, 'resp', this.value)" placeholder="Nome..."></td>
+                                <td><textarea class="input-field obs-box" onchange="upd(${activeStep}, ${idx}, 'obs', this.value)" placeholder="Notas técnicas...">${item.obs}</textarea></td>
+                                <td class="evidence-cell">
+                                    <button class="btn-attach ${item.fileData ? 'has-file' : ''}" onclick="document.getElementById('f-${idx}').click()">
+                                        <i class="fas ${item.fileData ? 'fa-check' : 'fa-paperclip'}"></i> ${item.fileData ? 'Substituir' : 'Anexar'}
+                                    </button>
+                                    <input type="file" id="f-${idx}" style="display:none" onchange="handleFile(${activeStep}, ${idx}, this)">
+                                    ${item.fileData ? `<a href="${item.fileData}" download="${item.fileName}" class="download-link"><i class="fas fa-download"></i> ${item.fileName}</a>` : ''}
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function goTo(n) { activeStep = n; renderMenu(); renderContent(); }
+
+    function cycleStatus(sId, iIdx) {
+        const cycle = ['pending', 'ok', 'nok'];
+        let curr = state[sId].itens[iIdx].status;
+        state[sId].itens[iIdx].status = cycle[(cycle.indexOf(curr) + 1) % 3];
+        save();
+    }
+
+    function upd(sId, iIdx, field, val) { state[sId].itens[iIdx][field] = val; save(); }
+
+    function handleFile(sId, iIdx, input) {
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = e => {
+                state[sId].itens[iIdx].fileName = file.name;
+                state[sId].itens[iIdx].fileData = e.target.result;
+                save();
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function resetAll() {
+        if(confirm("Deseja apagar todos os dados e anexos?")) { localStorage.removeItem('performia_hse_v6'); location.reload(); }
+    }
+
+    calculateProgress(); renderMenu(); renderContent();
+</script>
+</body>
+</html>
